@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn Tập Hệ Điều Hành – Trắc Nghiệm</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --danger: #f85149;
+    --warning: #d29922;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --correct: #1a3a1e;
+    --correct-border: #3fb950;
+    --wrong: #3a1a1e;
+    --wrong-border: #f85149;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 60px;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    width: 100%;
+    max-width: 860px;
+    padding: 28px 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .app-header h1 {
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .app-header h1 span { color: var(--accent); }
+  .app-header p { font-size: .85rem; color: var(--text-muted); }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .chip {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: all .15s;
+    user-select: none;
+  }
+  .chip.active { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,.1); }
+  .chip:hover:not(.active) { border-color: #555; color: var(--text); }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    width: 100%; max-width: 860px;
+    display: flex; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 20px;
+    font-size: .82rem;
+  }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; }
+  .stat strong { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; }
+  .stat.correct strong { color: var(--accent2); }
+  .stat.wrong strong   { color: var(--danger); }
+  .stat.total  strong  { color: var(--accent); }
+
+  /* ── PROGRESS ── */
+  .progress-wrap { width: 100%; max-width: 860px; margin-bottom: 22px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: .78rem; color: var(--text-muted); margin-bottom: 6px; }
+  .progress-bar { height: 5px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; transition: width .4s ease; }
+
+  /* ── QUESTION CARD ── */
+  .card {
+    width: 100%; max-width: 860px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 28px 22px;
+    margin-bottom: 14px;
+  }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .q-chapter {
+    font-size: .72rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+    color: var(--accent); background: rgba(88,166,255,.12);
+    border-radius: 5px; padding: 3px 10px;
+  }
+  .q-number { font-size: .78rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .q-text {
+    font-size: 1rem; font-weight: 600; line-height: 1.55;
+    margin-bottom: 18px;
+  }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 15px; border-radius: 9px;
+    border: 1.5px solid var(--border);
+    cursor: pointer; background: var(--surface2);
+    transition: all .15s; font-size: .9rem; line-height: 1.4;
+    user-select: none;
+  }
+  .option:hover:not(.disabled) { border-color: var(--accent); color: var(--accent); }
+  .option-key {
+    font-family: 'JetBrains Mono', monospace; font-size: .75rem; font-weight: 700;
+    background: var(--border); border-radius: 4px; padding: 1px 7px;
+    min-width: 26px; text-align: center; margin-top: 1px; flex-shrink: 0;
+  }
+  .option.correct { border-color: var(--correct-border); background: var(--correct); color: #7ee787; }
+  .option.correct .option-key { background: var(--correct-border); color: #0d1117; }
+  .option.wrong   { border-color: var(--wrong-border); background: var(--wrong); color: #ff8082; }
+  .option.wrong .option-key { background: var(--wrong-border); color: #fff; }
+  .option.disabled { cursor: default; }
+
+  .explanation {
+    margin-top: 14px; padding: 12px 15px;
+    background: rgba(88,166,255,.07); border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0; font-size: .85rem;
+    color: var(--text-muted); line-height: 1.5; display: none;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); }
+
+  /* ── NAVIGATION ── */
+  .nav-row {
+    width: 100%; max-width: 860px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-top: 4px;
+  }
+  .btn {
+    padding: 10px 22px; border-radius: 8px; font-size: .88rem; font-weight: 700;
+    cursor: pointer; border: none; transition: all .15s; font-family: 'Be Vietnam Pro', sans-serif;
+  }
+  .btn-primary { background: var(--accent); color: #0d1117; }
+  .btn-primary:hover { background: #79baff; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: #555; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #ff6b6b; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+
+  /* ── RESULT SCREEN ── */
+  #result-screen {
+    display: none; width: 100%; max-width: 860px;
+    flex-direction: column; align-items: center; gap: 16px;
+  }
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 36px 32px; text-align: center; width: 100%;
+  }
+  .result-score { font-size: 4rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+  .result-score span { color: var(--accent); }
+  .result-title { font-size: 1.25rem; font-weight: 700; margin: 8px 0 4px; }
+  .result-sub { font-size: .88rem; color: var(--text-muted); }
+  .result-breakdown {
+    display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap;
+  }
+  .rb-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 20px; text-align: center; min-width: 100px;
+  }
+  .rb-item .rb-num { font-size: 1.6rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+  .rb-item .rb-lbl { font-size: .75rem; color: var(--text-muted); margin-top: 2px; }
+  .rb-correct .rb-num { color: var(--accent2); }
+  .rb-wrong .rb-num   { color: var(--danger); }
+  .rb-skip .rb-num    { color: var(--warning); }
+
+  /* ── QUIZ MAIN ── */
+  #quiz-main { width: 100%; max-width: 860px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; } 
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>📚 Ôn Tập <span>Hệ Điều Hành</span></h1>
+  <p>Trắc nghiệm tổng hợp – Chương 1 đến Chương 8 &nbsp;·&nbsp; <span id="total-count">0</span> câu hỏi</p>
+</div>
+
+<div class="filter-bar" id="filter-bar">
+  <div class="chip active" data-chap="all">📖 Tất cả</div>
+  <div class="chip" data-chap="1">Chương 1</div>
+  <div class="chip" data-chap="2">Chương 2</div>
+  <div class="chip" data-chap="3">Chương 3</div>
+  <div class="chip" data-chap="4">Chương 4</div>
+  <div class="chip" data-chap="5">Chương 5</div>
+  <div class="chip" data-chap="6">Chương 6</div>
+  <div class="chip" data-chap="7">Chương 7</div>
+  <div class="chip" data-chap="8">Chương 8</div>
+  <div class="chip" id="shuffle-btn" style="margin-left:auto;">🔀 Trộn đề</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat correct"><strong id="s-correct">0</strong> Đúng</div>
+  <div class="stat wrong"><strong id="s-wrong">0</strong> Sai</div>
+  <div class="stat total"><strong id="s-remain">0</strong> Còn lại</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>Tiến độ</span>
+    <span id="prog-label">0 / 0</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div id="quiz-main"></div>
+<div id="result-screen"></div>
+
+<script>
+const ALL_QUESTIONS = [
+// ── CHƯƠNG 1 ──────────────────────────────────────────────────────────────
+{chap:1, q:"Hệ điều hành đóng vai trò gì trong hệ thống máy tính?",
+ opts:["Là phần cứng cung cấp tài nguyên tính toán","Là chương trình trung gian giữa người dùng và phần cứng","Là trình duyệt web quản lý kết nối mạng","Là bộ biên dịch chuyển đổi mã nguồn"],
+ ans:1, exp:"HĐH là chương trình hoạt động trung gian giữa người sử dụng và phần cứng máy tính, giúp thực thi chương trình, điều phối tài nguyên và đảm bảo hoạt động thuận tiện."},
+
+{chap:1, q:"Hệ thống máy tính được chia thành bao nhiêu thành phần chính?",
+ opts:["2 thành phần","3 thành phần","4 thành phần","5 thành phần"],
+ ans:2, exp:"Hệ thống máy tính gồm 4 thành phần: Phần cứng, Hệ điều hành, Chương trình ứng dụng và Người sử dụng."},
+
+{chap:1, q:"Chương trình tự khởi động (bootstrap program) được lưu trữ ở đâu?",
+ opts:["Trên ổ đĩa cứng","Trong RAM","Trong ROM hoặc EPROM (firmware)","Trong bộ nhớ cache"],
+ ans:2, exp:"Bootstrap program được lưu trữ trong ROM hoặc EPROM, còn gọi là firmware. Nó được gọi khi bật máy hoặc khởi động lại để khởi tạo hệ thống và nạp nhân HĐH."},
+
+{chap:1, q:"Bộ điều khiển thiết bị thông báo cho CPU biết đã hoàn thành tác vụ bằng cách nào?",
+ opts:["Ghi trực tiếp vào thanh ghi CPU","Gây ra một ngắt (interrupt)","Cập nhật bảng trạng thái bộ nhớ","Gửi tín hiệu qua bus dữ liệu"],
+ ans:1, exp:"Bộ điều khiển thiết bị thông báo cho CPU bằng cách gây ra một ngắt (interrupt). Ngắt chuyển điều khiển tới chương trình phục vụ ngắt thông qua vector ngắt."},
+
+{chap:1, q:"DMA (Direct Memory Access) có tác dụng gì?",
+ opts:["Tăng tốc độ xử lý CPU","Trình điều khiển thiết bị chuyển khối dữ liệu trực tiếp vào bộ nhớ chính mà không cần CPU","Quản lý bảng ngắt của hệ thống","Phân phối thời gian CPU cho các tiến trình"],
+ ans:1, exp:"DMA được dùng cho thiết bị I/O tốc độ cao, cho phép chuyển khối dữ liệu từ bộ đệm lưu trữ trực tiếp vào bộ nhớ chính không cần CPU can thiệp, dùng ngắt trên block thay vì byte."},
+
+{chap:1, q:"Caching hoạt động dựa trên nguyên lý nào?",
+ opts:["Xóa dữ liệu cũ để giải phóng bộ nhớ","Sao chép thông tin vào hệ thống lưu trữ nhanh hơn","Nén dữ liệu để giảm dung lượng","Mã hóa dữ liệu để bảo mật"],
+ ans:1, exp:"Caching sao chép thông tin tới thiết bị nhớ nhanh hơn để tăng tốc độ xử lý. Đây là kỹ thuật quan trọng được dùng ở nhiều mức (phần cứng, HĐH, phần mềm)."},
+
+{chap:1, q:"1 Gigabyte (GB) tương đương với bao nhiêu bytes?",
+ opts:["1024 bytes","1024² bytes","1024³ bytes","1024⁴ bytes"],
+ ans:2, exp:"1GB = 1024³ bytes = 1,073,741,824 bytes. Chuỗi: 1KB=1024B, 1MB=1024²B, 1GB=1024³B, 1TB=1024⁴B."},
+
+{chap:1, q:"Trong hệ thống đa xử lý, Asymmetric Multiprocessing (đa xử lý không đối xứng) có đặc điểm gì?",
+ opts:["Mỗi vi xử lý thực hiện tất cả các tác vụ","Mỗi vi xử lý thực hiện 1 tác vụ cụ thể","Các vi xử lý hoạt động độc lập không giao tiếp","Chỉ dùng 1 vi xử lý chính"],
+ ans:1, exp:"Asymmetric Multiprocessing: mỗi vi xử lý thực hiện 1 tác vụ cụ thể. Còn Symmetric Multiprocessing (SMP): mỗi vi xử lý thực hiện tất cả các tác vụ."},
+
+{chap:1, q:"Bộ nhớ chính (Main memory) có đặc điểm nào?",
+ opts:["Truy cập tuần tự và bất biến","Truy cập ngẫu nhiên và khả biến (volatile)","Truy cập ngẫu nhiên và bất biến","Truy cập tuần tự và khả biến"],
+ ans:1, exp:"Bộ nhớ chính có đặc điểm truy cập ngẫu nhiên (random access) và khả biến (volatile – mất dữ liệu khi mất điện). Đây là điểm khác biệt so với bộ nhớ thứ cấp."},
+
+{chap:1, q:"Hệ thống phân cấp bộ nhớ được tổ chức theo những tiêu chí nào?",
+ opts:["Kích thước, màu sắc, vị trí vật lý","Tốc độ, giá thành, tính không ổn định","Thương hiệu, tuổi thọ, dung lượng","Điện áp, tần số, loại bus"],
+ ans:1, exp:"Hệ thống nhớ được tổ chức theo phân cấp dựa trên: Tốc độ, Giá thành và Tính không ổn định (volatility). Bộ nhớ càng nhanh thường càng đắt và dung lượng nhỏ hơn."},
+
+// ── CHƯƠNG 2 ──────────────────────────────────────────────────────────────
+{chap:2, q:"Giao diện CLI (Command-Line Interface) còn được gọi là gì?",
+ opts:["GUI Shell","Bộ dịch lệnh (Command Interpreter)","Kernel Interface","Desktop Manager"],
+ ans:1, exp:"CLI (Command-Line Interface) còn gọi là bộ dịch lệnh (command interpreter) hoặc Shell. Trên hệ thống có nhiều bộ dịch lệnh để lựa chọn đều được gọi là Shells."},
+
+{chap:2, q:"GUI (Giao diện đồ họa) được phát minh tại tổ chức nào?",
+ opts:["Bell Labs","MIT Media Lab","Xerox PARC","IBM Research"],
+ ans:2, exp:"GUI được phát minh tại viện nghiên cứu Xerox PARC (Palo Alto Research Center). Sau đó Apple Mac OS X và Microsoft Windows phổ biến hóa GUI cho người dùng phổ thông."},
+
+{chap:2, q:"System call (lời gọi hệ thống) là gì?",
+ opts:["Lệnh dòng lệnh của người dùng","Giao diện lập trình với các dịch vụ được cung cấp bởi HĐH","Chương trình khởi động hệ thống","Bộ điều khiển phần cứng"],
+ ans:1, exp:"System call là giao diện lập trình với các dịch vụ được cung cấp bởi HĐH, thường viết bằng C/C++. Người dùng truy cập qua API cấp cao thay vì dùng trực tiếp."},
+
+{chap:2, q:"Ba API phổ biến nhất cho System Call là gì?",
+ opts:["BIOS API, UEFI API, ACPI API","Win32 API, POSIX API, Java API","DOS API, Unix API, Linux API","HTTP API, SOAP API, REST API"],
+ ans:1, exp:"Ba API phổ biến nhất: Win32 API (Windows), POSIX API (UNIX/Linux/macOS), Java API (JVM). Đây là các giao diện lập trình ứng dụng (Application Programming Interface - API) cấp cao."},
+
+{chap:2, q:"Có bao nhiêu phương thức truyền tham số cho System Call?",
+ opts:["2 phương thức","3 phương thức","4 phương thức","5 phương thức"],
+ ans:1, exp:"Có 3 phương thức: (1) Truyền qua thanh ghi, (2) Tham số lưu trong block/table trong bộ nhớ (Linux, Solaris dùng cách này), (3) Đẩy vào stack. Block và stack không giới hạn số lượng tham số."},
+
+{chap:2, q:"Trong UNIX/FreeBSD, lời gọi hệ thống nào được dùng để tạo tiến trình mới?",
+ opts:["exec()","spawn()","fork()","create()"],
+ ans:2, exp:"fork() tạo ra một tiến trình mới (tiến trình con) trong UNIX. Thường sau đó dùng exec() để thay thế không gian bộ nhớ của tiến trình bằng chương trình mới."},
+
+{chap:2, q:"Khi tiến trình thoát khỏi Shell trong FreeBSD, code trả về là 0 có nghĩa là gì?",
+ opts:["Có lỗi nghiêm trọng","Không có lỗi","Tiến trình bị hủy","Tiến trình đang chờ"],
+ ans:1, exp:"Trong UNIX/FreeBSD: Code=0 nghĩa là không có lỗi, Code>0 nghĩa là có lỗi. Đây là quy ước chuẩn về exit code trong hệ thống UNIX."},
+
+{chap:2, q:"Loại lời gọi hệ thống nào được dùng để tạo/xóa kết nối liên lạc giữa các tiến trình?",
+ opts:["Quản lý tập tin","Duy trì thông tin","Liên lạc (Communication)","Bảo vệ (Protection)"],
+ ans:2, exp:"Lời gọi hệ thống loại Liên lạc (Communication) bao gồm: tạo/xóa kết nối, gởi/nhận tin (message passing), tạo/truy cập bộ nhớ chia sẻ (shared memory)."},
+
+// ── CHƯƠNG 3 ──────────────────────────────────────────────────────────────
+{chap:3, q:"Tiến trình (Process) là gì?",
+ opts:["Một tập tin thực thi được lưu trên đĩa","Một chương trình đang thực thi trong bộ nhớ","Một đoạn mã nguồn chưa biên dịch","Một lệnh trong terminal"],
+ ans:1, exp:"Tiến trình là một chương trình đang thực thi. Chương trình là thực thể thụ động (passive) lưu trên đĩa; tiến trình là thực thể hoạt động (active) khi file thực thi được nạp vào bộ nhớ."},
+
+{chap:3, q:"PCB (Process Control Block) chứa thông tin nào sau đây?",
+ opts:["Chỉ mã nguồn của chương trình","Trạng thái tiến trình, bộ đếm chương trình, thông tin định thời CPU, thông tin bộ nhớ, thông tin I/O","Chỉ thông tin người dùng đăng nhập","Cấu hình phần cứng của máy tính"],
+ ans:1, exp:"PCB (còn gọi là Task Control Block) chứa: trạng thái tiến trình, bộ đếm chương trình, thanh ghi, thông tin định thời CPU (độ ưu tiên), thông tin quản lý bộ nhớ, thông tin thống kê, trạng thái I/O."},
+
+{chap:3, q:"Tiến trình ở trạng thái 'Ready' có nghĩa là gì?",
+ opts:["Đang thực thi lệnh trên CPU","Đang chờ sự kiện I/O xảy ra","Đang chờ nhận bộ xử lý CPU","Đang được tạo mới"],
+ ans:2, exp:"Ready: tiến trình đang chờ nhận bộ xử lý (CPU). Đây khác với Waiting (đang chờ sự kiện như I/O) và Running (đang thực thi trên CPU)."},
+
+{chap:3, q:"Bộ định thời nào được gọi thường xuyên nhất (mili giây)?",
+ opts:["Bộ định thời dài hạn (Long-term Scheduler)","Bộ định thời trung hạn (Medium-term Scheduler)","Bộ định thời ngắn hạn (Short-term/CPU Scheduler)","Bộ định thời thiết bị (Device Scheduler)"],
+ ans:2, exp:"Bộ định thời ngắn hạn (CPU Scheduler) được gọi thường xuyên (mili giây) nên phải nhanh. Bộ định thời dài hạn được gọi không thường xuyên (giây, phút) nên có thể chậm hơn."},
+
+{chap:3, q:"Context Switch (chuyển ngữ cảnh) là gì?",
+ opts:["Tăng tốc độ CPU bằng cách thay đổi xung nhịp","Lưu trạng thái tiến trình cũ và tải trạng thái tiến trình mới khi CPU chuyển sang tiến trình khác","Sao chép toàn bộ bộ nhớ của tiến trình ra đĩa","Xóa tiến trình khỏi hàng đợi ready"],
+ ans:1, exp:"Context Switch: khi CPU chuyển sang tiến trình khác, hệ thống lưu trạng thái tiến trình cũ (trong PCB) và tải trạng thái đã lưu cho tiến trình mới. Đây là chi phí quản lý, hệ thống không làm việc hữu ích trong lúc này."},
+
+{chap:3, q:"Tiến trình Zombie là gì?",
+ opts:["Tiến trình đang chạy ở nền mà không có giao diện","Tiến trình đã kết thúc nhưng tiến trình cha chưa gọi wait()","Tiến trình có độ ưu tiên thấp nhất trong hệ thống","Tiến trình bị treo do lỗi bộ nhớ"],
+ ans:1, exp:"Zombie: tiến trình đã chấm dứt nhưng tiến trình cha vẫn chưa gọi wait(). Ngược lại, tiến trình Orphan là tiến trình con mà tiến trình cha đã kết thúc mà không gọi wait()."},
+
+{chap:3, q:"Tiến trình thiên hướng I/O (I/O-bound process) có đặc điểm gì?",
+ opts:["Tốn nhiều thời gian cho tính toán, ít I/O","Tốn nhiều thời gian cho I/O, có nhiều phiên sử dụng CPU ngắn","Cần dung lượng bộ nhớ rất lớn","Không cần tương tác với người dùng"],
+ ans:1, exp:"I/O-bound process: tốn nhiều thời gian cho việc nhập xuất hơn tính toán, có nhiều phiên sử dụng CPU ngắn. CPU-bound process: tốn nhiều thời gian tính toán, có vài phiên sử dụng CPU dài."},
+
+{chap:3, q:"Lời gọi hệ thống nào tiến trình dùng để yêu cầu HĐH xóa nó?",
+ opts:["kill()","delete()","exit()","terminate()"],
+ ans:2, exp:"exit() là lời gọi hệ thống tiến trình dùng khi thực thi câu lệnh cuối cùng để yêu cầu HĐH xóa nó. Dữ liệu trạng thái được trả về cho tiến trình cha qua wait()."},
+
+{chap:3, q:"Tiến trình cha có thể kết thúc tiến trình con bằng lời gọi hệ thống nào?",
+ opts:["kill()","abort()","exit()","stop()"],
+ ans:1, exp:"Tiến trình cha kết thúc tiến trình con bằng abort() vì các lý do: con vượt mức tài nguyên, tác vụ không còn cần nữa, hoặc tiến trình cha kết thúc."},
+
+// ── CHƯƠNG 4 ──────────────────────────────────────────────────────────────
+{chap:4, q:"Tiểu trình (Thread) bao gồm những gì?",
+ opts:["Không gian địa chỉ riêng, bộ nhớ heap riêng, file descriptor riêng","ID, bộ đếm chương trình, tập thanh ghi, ngăn xếp","Toàn bộ trạng thái tiến trình bao gồm PCB","Chỉ có mã lệnh và dữ liệu"],
+ ans:1, exp:"Thread (tiểu trình) bao gồm: Mã định danh ID, Bộ đếm chương trình (PC), Tập thanh ghi, Ngăn xếp (stack). Các tiểu trình trong cùng tiến trình chia sẻ vùng nhớ code, data, heap."},
+
+{chap:4, q:"Lợi ích nào KHÔNG phải của tiểu trình (thread) so với tiến trình?",
+ opts:["Khả năng đáp ứng tốt hơn","Chia sẻ tài nguyên dễ dàng hơn","Không gian địa chỉ độc lập hoàn toàn","Tính kinh tế - ít tốn kém hơn"],
+ ans:2, exp:"Tiểu trình KHÔNG có không gian địa chỉ độc lập - đây là đặc điểm của tiến trình. Lợi ích của thread: khả năng đáp ứng, chia sẻ tài nguyên, tính kinh tế (ít tốn kém), khả năng mở rộng trên đa lõi."},
+
+{chap:4, q:"Mô hình Many-to-One có nhược điểm gì?",
+ opts:["Tốn quá nhiều tiểu trình nhân","Một tiểu trình bị khóa thì tất cả tiểu trình cũng bị khóa","Không hỗ trợ trên Windows","Chi phí tạo tiểu trình quá cao"],
+ ans:1, exp:"Many-to-One: nhiều tiểu trình user-level ánh xạ đến 1 tiểu trình nhân. Nhược điểm: một tiểu trình bị khóa → tất cả bị khóa; không chạy song song trên đa lõi vì chỉ 1 tiểu trình chạy trong kernel mode."},
+
+{chap:4, q:"Mô hình One-to-One được sử dụng trên hệ điều hành nào?",
+ opts:["Solaris Green Threads","GNU Portable Threads","Windows và Linux","Solaris trước phiên bản 9"],
+ ans:2, exp:"Mô hình One-to-One (mỗi tiểu trình user ánh xạ đến 1 tiểu trình nhân) được dùng trên Windows, Linux, Solaris 9 và cao hơn. Cho phép đồng thời nhiều hơn Many-to-One."},
+
+{chap:4, q:"Luật Amdahl phát biểu điều gì?",
+ opts:["Số tiểu trình tỉ lệ thuận với hiệu suất","Công thức xác định tăng hiệu suất từ thêm lõi dựa trên thành phần nối tiếp S và số lõi N","Bộ nhớ cache tăng hiệu suất gấp đôi","Tốc độ mạng giới hạn hiệu năng phân tán"],
+ ans:1, exp:"Luật Amdahl: speedup = 1/[S + (1-S)/N] với S là thành phần nối tiếp, N là số lõi. Khi N→∞, speedup tiếp cận 1/S. Ví dụ: 75% song song, 25% nối tiếp, 2 lõi → tăng tốc 1.6 lần."},
+
+{chap:4, q:"Thư viện Pthreads là gì?",
+ opts:["Thư viện độc quyền của Microsoft Windows","API tiêu chuẩn POSIX cho tạo và đồng bộ hóa tiểu trình, phổ biến trong UNIX/Linux/macOS","Thư viện đồ họa cho giao diện người dùng","Thư viện kết nối mạng trong Java"],
+ ans:1, exp:"Pthreads là API tiêu chuẩn POSIX cho việc tạo và đồng bộ hóa tiểu trình. Đây là bản liệt kê hoạt động, không phải thực thi - người thiết kế HĐH thực thi theo cách riêng. Phổ biến trong Solaris, Linux, macOS."},
+
+{chap:4, q:"Song song dữ liệu (Data parallelism) khác song song tác vụ (Task parallelism) như thế nào?",
+ opts:["Không có sự khác biệt, chúng giống nhau","Song song dữ liệu phân tán tập con dữ liệu đến nhiều lõi; song song tác vụ phân phối tiểu trình khác nhau đến các lõi","Song song dữ liệu chỉ dùng cho số học; song song tác vụ dùng cho I/O","Song song dữ liệu nhanh hơn song song tác vụ"],
+ ans:1, exp:"Song song dữ liệu: phân tán tập con dữ liệu đến nhiều lõi, thực hiện thao tác giống nhau trên mỗi lõi. Song song tác vụ: phân phối các tiểu trình đến các lõi, mỗi tiểu trình thực hiện thao tác duy nhất."},
+
+// ── CHƯƠNG 5 ──────────────────────────────────────────────────────────────
+{chap:5, q:"Race condition (tranh đoạt điều khiển) là gì?",
+ opts:["Tình huống CPU chạy quá nóng","Tình huống nhiều tiến trình cùng thao tác dữ liệu chung, kết quả phụ thuộc thứ tự thực hiện","Lỗi bộ nhớ do truy cập ngoài phạm vi","Xung đột phần cứng giữa các thiết bị"],
+ ans:1, exp:"Race condition xảy ra khi nhiều tiến trình cùng thao tác trên dữ liệu chung và kết quả phụ thuộc vào thứ tự thực hiện. Ví dụ: counter++ và counter-- thực hiện đồng thời dẫn đến giá trị sai."},
+
+{chap:5, q:"Bài toán miền găng (Critical Section) yêu cầu thỏa mãn bao nhiêu điều kiện?",
+ opts:["1 điều kiện","2 điều kiện","3 điều kiện","4 điều kiện"],
+ ans:2, exp:"Giải pháp cho bài toán miền găng phải thỏa mãn 3 điều kiện: (1) Độc quyền truy xuất (Mutual Exclusion), (2) Tiến độ (Progress), (3) Giới hạn chờ (Bounded Waiting)."},
+
+{chap:5, q:"Giải pháp Peterson sử dụng hai biến nào?",
+ opts:["semaphore và mutex","int turn và boolean flag[2]","counter và buffer","lock và unlock"],
+ ans:1, exp:"Giải pháp Peterson dùng: int turn (kiểm tra tiến trình nào được vào CS) và boolean flag[2] (flag[i]=true nghĩa là Pi sẵn sàng vào CS). Áp dụng cho 2 tiến trình."},
+
+{chap:5, q:"Mutex Lock (khóa loại trừ) dùng để làm gì?",
+ opts:["Tăng tốc độ thực thi chương trình","Bảo vệ miền găng bằng cách yêu cầu acquire lock trước khi vào và release lock sau khi ra","Phân bổ bộ nhớ động cho tiến trình","Quản lý hàng đợi tiến trình"],
+ ans:1, exp:"Mutex Lock bảo vệ miền găng: tiến trình phải acquire lock trước khi vào critical section và release lock sau khi ra. Nếu lock đã bị giữ, tiến trình phải chờ (busy waiting - spinlock)."},
+
+{chap:5, q:"Semaphore là gì?",
+ opts:["Một loại ngắt phần cứng","Biến số nguyên được truy cập qua 2 thao tác nguyên tử wait() và signal()","Một loại bộ nhớ đệm vòng","Thuật toán định thời ưu tiên"],
+ ans:1, exp:"Semaphore là biến số nguyên S, được truy cập qua 2 thao tác nguyên tử: wait(S) - giảm S (chờ nếu S≤0) và signal(S) - tăng S. Counting semaphore có thể > 1; Binary semaphore (mutex) chỉ 0 hoặc 1."},
+
+{chap:5, q:"Monitor khác Semaphore ở điểm nào?",
+ opts:["Monitor không hỗ trợ đồng bộ hóa","Monitor là cấu trúc ngôn ngữ bậc cao tự đảm bảo chỉ 1 tiến trình hoạt động tại một thời điểm","Monitor chỉ hoạt động trên Windows","Monitor nhanh hơn semaphore 10 lần"],
+ ans:1, exp:"Monitor là cấu trúc đồng bộ hóa bậc cao được hỗ trợ bởi ngôn ngữ lập trình, tự đảm bảo mutual exclusion - chỉ 1 tiến trình có thể active trong monitor. Dễ dùng hơn semaphore, ít lỗi hơn."},
+
+{chap:5, q:"Trong Monitor, biến điều kiện (condition variable) hỗ trợ những thao tác nào?",
+ opts:["get() và set()","push() và pop()","wait() và signal()","lock() và unlock()"],
+ ans:2, exp:"Biến điều kiện hỗ trợ: x.wait() - tiến trình tạm ngưng đến khi x.signal() được gọi; x.signal() - khôi phục 1 tiến trình đang wait. Nếu không có lệnh wait() thì signal() không có tác động."},
+
+{chap:5, q:"Yêu cầu 'Giới hạn chờ' (Bounded Waiting) trong bài toán miền găng có nghĩa là gì?",
+ opts:["Thời gian thực thi trong miền găng không vượt quá giới hạn","Tồn tại giới hạn số lần tiến trình khác vào CS sau khi một tiến trình yêu cầu và trước khi được chấp nhận","Kích thước miền găng không vượt quá giới hạn bộ nhớ","Số tiến trình chờ không vượt quá ngưỡng nhất định"],
+ ans:1, exp:"Bounded Waiting: tồn tại ràng buộc về số lần vào CS của các tiến trình khác sau khi một tiến trình thực hiện yêu cầu vào CS và trước khi yêu cầu đó được chấp nhận - đảm bảo không có tiến trình chờ vô hạn."},
+
+{chap:5, q:"Bài toán Producer-Consumer sử dụng bộ đệm vòng (circular buffer) với BUFFER_SIZE=8, số phần tử tối đa có thể chứa là bao nhiêu?",
+ opts:["8","7","6","9"],
+ ans:1, exp:"Giải thuật bài toán Producer-Consumer với bộ đệm vòng cho phép tối đa BUFFER_SIZE-1 = 7 phần tử tại cùng một thời điểm, vì cần phân biệt trạng thái đầy/rỗng qua vị trí con trỏ in và out."},
+
+// ── CHƯƠNG 6 ──────────────────────────────────────────────────────────────
+{chap:6, q:"Tiêu chuẩn nào trong định thời CPU cần được tối ĐA hóa?",
+ opts:["Thời gian chờ (Waiting time)","Thời gian hoàn tất (Turnaround time)","Việc sử dụng CPU (CPU Utilization)","Thời gian đáp ứng (Response time)"],
+ ans:2, exp:"CPU Utilization và Throughput cần TỐI ĐA. Turnaround time, Waiting time và Response time cần TỐI TIỂU. Mục tiêu giữ CPU luôn bận để tối đa hóa hiệu suất hệ thống đa chương."},
+
+{chap:6, q:"Giải thuật FCFS (First-Come, First-Served) có nhược điểm chính nào?",
+ opts:["Quá phức tạp để thực thi","Hiệu ứng đoàn xe (Convoy effect) - tiến trình nhỏ phải chờ tiến trình lớn","Không phân biệt độ ưu tiên của tiến trình","Đòi hỏi phần cứng đặc biệt"],
+ ans:1, exp:"FCFS có nhược điểm chính là hiệu ứng đoàn xe (Convoy effect): các tiến trình nhỏ phải chờ rất lâu sau tiến trình lớn. Ví dụ P1(24ms), P2(3ms), P3(3ms): thời gian chờ TB = (0+24+27)/3 = 17ms."},
+
+{chap:6, q:"Giải thuật SJF (Shortest Job First) có ưu điểm gì?",
+ opts:["Đơn giản nhất để thực thi","Tối ưu - cung cấp thời gian chờ trung bình nhỏ nhất cho một tập tiến trình","Không cần biết thời gian xử lý trước","Phù hợp nhất cho hệ thống thời gian thực"],
+ ans:1, exp:"SJF là giải thuật tối ưu vì cung cấp thời gian chờ trung bình nhỏ nhất cho một tập tiến trình đã cho. Tuy nhiên khó xác định độ dài CPU burst tiếp theo - thường phải ước lượng bằng exponential averaging."},
+
+{chap:6, q:"Trong định thời Round Robin, điều gì xảy ra khi quantum quá nhỏ?",
+ opts:["Hành vi giống FIFO","Tăng chi phí chuyển ngữ cảnh quá mức","Tiến trình có độ ưu tiên cao không được ưu tiên","Bộ nhớ bị phân mảnh"],
+ ans:1, exp:"Trong Round Robin: q quá lớn → hành vi giống FIFO; q quá nhỏ → tăng chi phí chuyển ngữ cảnh (context switch overhead) quá mức. Thường q = 10-100ms, thời gian context switch < 10 microseconds."},
+
+{chap:6, q:"Đói CPU (Starvation) trong định thời ưu tiên xảy ra khi nào?",
+ opts:["CPU bị tắt nguồn đột ngột","Tiến trình có độ ưu tiên thấp có thể không bao giờ được thực thi vì luôn có tiến trình ưu tiên cao hơn","Hết dung lượng bộ nhớ RAM","Quá nhiều tiến trình trong ready queue"],
+ ans:1, exp:"Starvation: tiến trình có độ ưu tiên thấp có thể không bao giờ được thực thi. Giải pháp: Aging - tăng dần độ ưu tiên của tiến trình theo thời gian, đảm bảo sau một thời gian tiến trình nào cũng được chạy."},
+
+{chap:6, q:"Dispatch latency là gì?",
+ opts:["Thời gian thực thi một tiến trình hoàn chỉnh","Thời gian cần cho bộ phân phối để dừng một tiến trình và bắt đầu chạy tiến trình khác","Độ trễ mạng khi truyền dữ liệu","Thời gian hệ thống khởi động"],
+ ans:1, exp:"Dispatch latency là thời gian cần cho Dispatcher (bộ phân phối) để dừng một tiến trình và bắt đầu chạy tiến trình khác. Dispatcher thực hiện: chuyển ngữ cảnh, chuyển sang user mode, nhảy tới vị trí thích hợp."},
+
+{chap:6, q:"Trong hàng đợi đa mức (Multilevel Queue), hàng đợi foreground thường dùng giải thuật nào?",
+ opts:["FCFS","SJF","Round Robin (RR)","Priority Scheduling"],
+ ans:2, exp:"Trong Multilevel Queue: hàng đợi foreground (interactive) dùng Round Robin; hàng đợi background (batch) dùng FCFS. Thường phân bổ 80% CPU cho foreground và 20% cho background."},
+
+{chap:6, q:"Định thời preemptive (không độc quyền) xảy ra trong trường hợp nào?",
+ opts:["Tiến trình chuyển từ Running sang Waiting","Tiến trình kết thúc việc thực thi","Tiến trình chuyển từ Running sang Ready","Tiến trình chuyển từ New sang Ready"],
+ ans:2, exp:"Định thời nonpreemptive (độc quyền) xảy ra khi: Running→Waiting và khi tiến trình kết thúc. Preemptive (không độc quyền) xảy ra khi: Running→Ready và Waiting→Ready."},
+
+// ── CHƯƠNG 7 ──────────────────────────────────────────────────────────────
+{chap:7, q:"Tắc nghẽn (Deadlock) xảy ra khi nào?",
+ opts:["CPU bị quá tải","Hai hoặc nhiều tiến trình đang chờ vô hạn cho sự kiện chỉ có thể được gây ra bởi chính các tiến trình đang chờ","Bộ nhớ RAM bị đầy","Tiến trình có độ ưu tiên cao nhất bị treo"],
+ ans:1, exp:"Deadlock: hai hoặc nhiều tiến trình chờ vô hạn cho sự kiện mà chỉ có thể được gây ra bởi một trong các tiến trình đang chờ. Ví dụ: Pi giữ DVD chờ máy in, Pj giữ máy in chờ DVD."},
+
+{chap:7, q:"Tắc nghẽn xuất hiện khi có bao nhiêu điều kiện đồng thời xảy ra?",
+ opts:["1 điều kiện","2 điều kiện","3 điều kiện","4 điều kiện"],
+ ans:3, exp:"Tắc nghẽn xuất hiện khi 4 điều kiện đồng thời xảy ra: (1) Độc quyền truy xuất, (2) Giữ và đợi, (3) Không ưu tiên (No preemption), (4) Đợi vòng quanh (Circular wait)."},
+
+{chap:7, q:"Điều kiện 'Đợi vòng quanh' (Circular Wait) trong tắc nghẽn có nghĩa là gì?",
+ opts:["Tất cả tiến trình cùng chờ 1 tài nguyên duy nhất","Tồn tại chuỗi tiến trình {P0,...,Pn} mà P0 chờ tài nguyên của P1, P1 chờ P2,... Pn chờ P0","Tiến trình chạy trong vòng lặp vô hạn","Các tiến trình quay vòng giữa Running và Waiting"],
+ ans:1, exp:"Circular Wait: tồn tại tập tiến trình {P0, P1, ..., Pn} trong đó P0 chờ tài nguyên giữ bởi P1, P1 chờ tài nguyên giữ bởi P2, ..., Pn chờ tài nguyên giữ bởi P0 - tạo thành vòng tròn."},
+
+{chap:7, q:"Trong RAG (Resource-Allocation Graph), nếu đồ thị không chứa vòng thì kết luận gì?",
+ opts:["Hệ thống đang trong trạng thái tắc nghẽn","Hệ thống không có tắc nghẽn","Hệ thống có thể có tắc nghẽn","Không thể kết luận"],
+ ans:1, exp:"Quy tắc: Nếu RAG không chứa vòng → không có tắc nghẽn. Nếu có vòng và tài nguyên chỉ có 1 thực thể → tắc nghẽn chắc chắn. Nếu có vòng và tài nguyên có nhiều thực thể → có khả năng tắc nghẽn."},
+
+{chap:7, q:"Giải thuật Banker được dùng để làm gì?",
+ opts:["Phát hiện tắc nghẽn đã xảy ra","Tránh tắc nghẽn (Deadlock Avoidance) bằng cách kiểm tra trạng thái an toàn trước khi cấp phát tài nguyên","Ngăn chặn điều kiện circular wait","Khôi phục hệ thống sau tắc nghẽn"],
+ ans:1, exp:"Giải thuật Banker được dùng để tránh tắc nghẽn (Deadlock Avoidance). Trước khi cấp phát, hệ thống giả sử cấp phát rồi kiểm tra trạng thái có an toàn không. Nếu an toàn mới cấp phát thật."},
+
+{chap:7, q:"Trạng thái an toàn (Safe State) là gì?",
+ opts:["Trạng thái không có tiến trình nào đang chạy","Tồn tại chuỗi an toàn <P1,...,Pn> mà mỗi Pi có thể được thỏa mãn bằng tài nguyên sẵn có + tài nguyên của các Pj đã hoàn thành","Trạng thái tất cả tài nguyên đều rảnh","Trạng thái tất cả tiến trình đang trong ready queue"],
+ ans:1, exp:"Safe state: tồn tại chuỗi an toàn <P1,...,Pn> mà mỗi Pi có thể được thỏa mãn bởi tài nguyên sẵn có hiện hành + tài nguyên của tất cả Pj (j<i). Safe state → không tắc nghẽn; unsafe → có khả năng tắc nghẽn."},
+
+{chap:7, q:"Phương pháp nào để khôi phục từ tắc nghẽn?",
+ opts:["Chỉ có thể tắt máy và khởi động lại","Hủy bỏ tiến trình bị tắc nghẽn hoặc thu hồi tài nguyên từ tiến trình","Tăng thêm RAM cho hệ thống","Giảm số lượng tiến trình đang chạy"],
+ ans:1, exp:"Khôi phục từ tắc nghẽn: (1) Kết thúc tiến trình: hủy tất cả hoặc hủy từng tiến trình cho đến khi hết tắc nghẽn; (2) Ưu tiên tài nguyên: chọn nạn nhân, rollback về trạng thái an toàn, chú ý starvation."},
+
+{chap:7, q:"Để ngăn chặn điều kiện 'Giữ và đợi' (Hold and Wait), cần làm gì?",
+ opts:["Đặt tất cả tài nguyên vào thứ tự","Tiến trình phải yêu cầu tất cả tài nguyên trước khi bắt đầu, hoặc chỉ yêu cầu khi không giữ tài nguyên nào","Cho phép ưu tiên tài nguyên","Giới hạn số tài nguyên mỗi tiến trình được giữ"],
+ ans:1, exp:"Ngăn Hold and Wait: đòi hỏi tiến trình yêu cầu và được cấp phát TẤT CẢ tài nguyên trước khi bắt đầu, HOẶC chỉ yêu cầu tài nguyên khi không đang giữ tài nguyên nào. Nhược điểm: sử dụng tài nguyên thấp, có thể đói."},
+
+// ── CHƯƠNG 8 ──────────────────────────────────────────────────────────────
+{chap:8, q:"Address Binding (kết buộc địa chỉ) có thể xảy ra ở những thời điểm nào?",
+ opts:["Chỉ tại thời điểm biên dịch","Thời điểm biên dịch, thời điểm nạp, hoặc thời điểm xử lý (thực thi)","Chỉ khi chương trình đang chạy","Khi hệ thống khởi động"],
+ ans:1, exp:"Kết buộc địa chỉ xảy ra ở 3 thời điểm: (1) Biên dịch - tạo absolute code nếu biết địa chỉ trước; (2) Nạp - tạo relocatable code; (3) Xử lý (runtime) - nếu tiến trình được di chuyển trong suốt quá trình thực thi, cần phần cứng hỗ trợ."},
+
+{chap:8, q:"MMU (Memory-Management Unit) làm nhiệm vụ gì?",
+ opts:["Tăng tốc độ CPU","Thiết bị phần cứng ánh xạ địa chỉ ảo (logic) tới địa chỉ vật lý tại thời điểm chạy","Quản lý các file trên đĩa cứng","Điều khiển các thiết bị I/O"],
+ ans:1, exp:"MMU là thiết bị phần cứng ánh xạ địa chỉ ảo (virtual/logical address) tới địa chỉ vật lý tại runtime. Chương trình người dùng chỉ thao tác trên địa chỉ ảo, không bao giờ thấy địa chỉ vật lý thực sự."},
+
+{chap:8, q:"Swapping (hoán đổi tiến trình) là gì?",
+ opts:["Trao đổi dữ liệu giữa hai tiến trình","Tiến trình được hoán đổi tạm thời ra khỏi bộ nhớ đến backing store rồi trả lại để tiếp tục thực thi","Thay đổi thứ tự ưu tiên của tiến trình","Sao chép tiến trình từ máy này sang máy khác"],
+ ans:1, exp:"Swapping: tiến trình được hoán đổi tạm thời ra ngoài bộ nhớ (đến backing store - đĩa cứng tốc độ nhanh), sau đó được đưa trở lại để tiếp tục. Cho phép tổng bộ nhớ tiến trình vượt quá bộ nhớ vật lý."},
+
+{chap:8, q:"First-fit trong cấp phát bộ nhớ có nghĩa là gì?",
+ opts:["Cấp phát hố nhớ nhỏ nhất đủ lớn","Cấp phát hố nhớ đầu tiên đủ lớn","Cấp phát hố nhớ lớn nhất","Cấp phát theo thứ tự FIFO"],
+ ans:1, exp:"Ba chiến lược cấp phát: First-fit: cấp phát hố nhớ ĐẦU TIÊN đủ lớn (nhanh); Best-fit: hố nhớ NHỎ NHẤT đủ lớn (tiết kiệm nhất); Worst-fit: hố nhớ LỚN NHẤT (sinh ra phần dư lớn nhất). First-fit và Best-fit tốt hơn Worst-fit."},
+
+{chap:8, q:"Phân mảnh bên ngoài (External Fragmentation) là gì?",
+ opts:["Bộ nhớ trong một phân vùng được cấp phát nhưng không dùng","Tổng bộ nhớ trống đủ thỏa mãn yêu cầu nhưng không liên tục","Phân mảnh xảy ra bên trong ổ đĩa cứng","Mất dữ liệu do lỗi phần cứng"],
+ ans:1, exp:"External Fragmentation: tổng bộ nhớ trống thỏa mãn yêu cầu nhưng không liên tục - bộ nhớ bị phân mảnh thành nhiều mảnh nhỏ rải rác. Internal Fragmentation: bộ nhớ cấp phát lớn hơn cần thiết, phần dư không dùng được."},
+
+{chap:8, q:"Paging (phân trang) giải quyết vấn đề gì?",
+ opts:["Tăng tốc độ truy cập bộ nhớ","Loại bỏ external fragmentation bằng cách chia bộ nhớ thành các khung (frame) và không gian logic thành các trang (page) cùng kích thước","Bảo vệ tiến trình khỏi virus","Tăng dung lượng bộ nhớ ảo"],
+ ans:1, exp:"Paging chia bộ nhớ vật lý thành các khung (frame) và không gian địa chỉ logic thành các trang (page) cùng kích thước. Giải quyết external fragmentation (vì frame/page cùng size), nhưng có thể gây internal fragmentation."},
+
+{chap:8, q:"TLB (Translation Lookaside Buffer) có vai trò gì trong phân trang?",
+ opts:["Lưu trữ toàn bộ bảng trang","Cache phần cứng tốc độ cao lưu các cặp ánh xạ số trang → số khung gần đây, giảm thời gian truy cập bộ nhớ","Quản lý bộ nhớ ảo khi trang chưa nạp","Bảo vệ bộ nhớ khỏi truy cập trái phép"],
+ ans:1, exp:"TLB là cache phần cứng tốc độ cao (associative memory) lưu các cặp ánh xạ số trang→số khung được dùng gần đây. TLB hit: truy cập trực tiếp; TLB miss: tra bảng trang. TLB tăng tốc đáng kể hiệu suất phân trang."},
+
+{chap:8, q:"Bảng trang nghịch đảo (Inverted Page Table) có ưu điểm gì?",
+ opts:["Tăng tốc độ tra cứu địa chỉ","Giảm bộ nhớ cần lưu bảng trang - chỉ cần 1 mục nhập cho mỗi khung vật lý thay vì cho mỗi trang ảo","Hỗ trợ không gian địa chỉ 64-bit tốt hơn","Không cần TLB"],
+ ans:1, exp:"Inverted Page Table: thay vì mỗi tiến trình có bảng trang riêng theo dõi trang logic, chỉ có 1 bảng theo dõi tất cả trang vật lý - 1 mục nhập/khung vật lý. Giảm bộ nhớ nhưng tăng thời gian tra cứu (thường dùng hash table)."},
+
+{chap:8, q:"Liên kết động (Dynamic Linking) khác liên kết tĩnh (Static Linking) như thế nào?",
+ opts:["Liên kết động nhanh hơn liên kết tĩnh","Liên kết động trì hoãn việc liên kết đến thời điểm thực thi, dùng stub và thư viện chia sẻ; liên kết tĩnh kết hợp thư viện vào binary lúc biên dịch","Liên kết động chỉ dùng cho ngôn ngữ C","Không có sự khác biệt về chức năng"],
+ ans:1, exp:"Static linking: thư viện và mã được kết hợp vào file binary khi biên dịch. Dynamic linking: liên kết trì hoãn đến runtime, dùng stub để định vị thư viện. Ưu điểm: thư viện chia sẻ (shared libraries) tiết kiệm bộ nhớ."},
+
+// ── TỔNG HỢP / KHÓ HƠN ────────────────────────────────────────────────────
+{chap:3, q:"Trong Linux, cấu trúc biểu diễn tiến trình là gì?",
+ opts:["process_struct","task_struct","linux_pcb","proc_block"],
+ ans:1, exp:"Trong Linux, tiến trình được biểu diễn bằng cấu trúc C task_struct, chứa: pid (process identifier), state, time_slice, parent, children, files (danh sách file mở), mm (address space)."},
+
+{chap:1, q:"Trap (bẫy lỗi) và Exception (ngoại lệ) là loại ngắt gì?",
+ opts:["Ngắt phần cứng từ thiết bị ngoại vi","Ngắt mềm (software interrupt) được tạo ra bởi lỗi hoặc yêu cầu của người dùng","Ngắt từ đồng hồ hệ thống","Ngắt từ bộ điều khiển DMA"],
+ ans:1, exp:"Trap/Exception là ngắt mềm (software interrupt) - được tạo ra bởi một lỗi (ví dụ: chia cho 0, vi phạm bộ nhớ) hoặc yêu cầu của người dùng (system call). Khác với ngắt phần cứng từ thiết bị."},
+
+{chap:5, q:"Trong giải pháp Peterson cho bài toán miền găng, khi tiến trình Pi muốn vào CS, nó đặt giá trị gì?",
+ opts:["flag[i] = false, turn = i","flag[i] = true, turn = j","turn = i, flag[j] = true","flag[j] = false, turn = j"],
+ ans:1, exp:"Tiến trình Pi đặt flag[i] = true (sẵn sàng vào CS) và turn = j (nhường quyền cho j). Pi vào CS khi: flag[j] = false HOẶC turn = i. Sau khi ra khỏi CS, Pi đặt flag[i] = false."},
+
+{chap:6, q:"Với SJF không độc quyền (Shortest-Remaining-Time-First), P1(đến T=0, burst=8), P2(T=1, burst=4), P3(T=2, burst=9), P4(T=3, burst=5). Thời gian chờ trung bình là bao nhiêu?",
+ opts:["6.5 ms","7.0 ms","5.5 ms","8.0 ms"],
+ ans:0, exp:"Gantt chart: P1(0-1), P2(1-5), P4(5-10), P1(10-17), P3(17-26). Waiting: P1=(10-1)=9, P2=(1-1)=0, P3=(17-2)=15, P4=(5-3)=2. TB=(9+0+15+2)/4=26/4=6.5ms."},
+
+{chap:7, q:"Giải thuật Banker với 12 ổ đĩa: P0 cần 10 (đang có 5), P1 cần 4 (có 2), P2 cần 9 (có 2), còn 3 ổ trống. Chuỗi an toàn tại T0 là gì?",
+ opts:["<P0, P1, P2>","<P1, P0, P2>","<P2, P0, P1>","<P0, P2, P1>"],
+ ans:1, exp:"P1 cần thêm 2 (có 2, còn 3 trống → cấp được). P1 hoàn thành, trả 2 → có 5 trống. P0 cần thêm 5 (có 5 trống → cấp được). P0 hoàn thành, trả 10 → có 10 trống. P2 cần thêm 7 (có 10 → ok). Chuỗi: <P1, P0, P2>."},
+
+{chap:8, q:"Khi sử dụng phân trang 2 cấp trên máy 32-bit với kích thước trang 4KB, bảng trang có bao nhiêu mục nhập?",
+ opts:["1,000 mục nhập","1,024 mục nhập","1,048,576 mục nhập (1 triệu)","4,194,304 mục nhập"],
+ ans:2, exp:"32-bit address space, page size = 4KB = 2^12. Số trang = 2^32 / 2^12 = 2^20 = 1,048,576 (khoảng 1 triệu) mục nhập. Nếu mỗi mục nhập 4 bytes → bảng trang cần 4MB bộ nhớ liên tục - rất lớn!"},
+
+{chap:4, q:"Tiểu trình Java có thể được tạo bằng cách nào?",
+ opts:["Chỉ bằng cách kế thừa Thread class","Bằng cách kế thừa Thread class hoặc implement Runnable interface","Chỉ bằng cách dùng ExecutorService","Chỉ dùng được trong Android"],
+ ans:1, exp:"Tiểu trình Java được quản lý bởi JVM. Có thể tạo bằng: kế thừa Thread class, hoặc implement Runnable interface. Thường được thực hiện bằng mô hình tiểu trình của HĐH bên dưới."},
+
+{chap:2, q:"Trong MS-DOS (đơn nhiệm), khi nạp chương trình vào bộ nhớ thì điều gì xảy ra?",
+ opts:["Tạo tiến trình mới bên cạnh shell","Ghi đè lên tất cả bộ nhớ trừ hạt nhân","Chạy song song với shell hiện tại","Tạo một không gian địa chỉ mới độc lập"],
+ ans:1, exp:"MS-DOS là đơn nhiệm: tải chương trình vào bộ nhớ, ghi đè lên tất cả trừ kernel. Chỉ có không gian nhớ duy nhất. Khi thoát chương trình → Shell được nạp lại. Không có fork() hay không gian địa chỉ riêng."},
+];
+
+// ──────────────────────────────────────────────────────────────────
+// APP STATE
+// ──────────────────────────────────────────────────────────────────
+let filtered = [...ALL_QUESTIONS];
+let current = 0;
+let answered = {}; // index → chosen
+let correctCount = 0, wrongCount = 0;
+let activeChap = 'all';
+let shuffled = false;
+
+document.getElementById('total-count').textContent = ALL_QUESTIONS.length;
+
+function getFiltered() {
+  let q = activeChap === 'all' ? [...ALL_QUESTIONS] : ALL_QUESTIONS.filter(x => x.chap == activeChap);
+  if (shuffled) q = q.sort(() => Math.random() - 0.5);
+  return q;
+}
+
+function updateStats() {
+  const done = Object.keys(answered).length;
+  const remain = filtered.length - done;
+  document.getElementById('s-correct').textContent = correctCount;
+  document.getElementById('s-wrong').textContent = wrongCount;
+  document.getElementById('s-remain').textContent = remain;
+  document.getElementById('prog-label').textContent = `${done} / ${filtered.length}`;
+  document.getElementById('prog-fill').style.width = (done / filtered.length * 100) + '%';
+}
+
+function renderQuestion(idx) {
+  const container = document.getElementById('quiz-main');
+  const q = filtered[idx];
+  const isAnswered = answered[idx] !== undefined;
+  const chosen = answered[idx];
+
+  let html = `
+  <div class="card">
+    <div class="q-meta">
+      <span class="q-chapter">Chương ${q.chap}</span>
+      <span class="q-number">Câu ${idx + 1} / ${filtered.length}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">`;
+
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, oi) => {
+    let cls = 'option' + (isAnswered ? ' disabled' : '');
+    if (isAnswered) {
+      if (oi === q.ans) cls += ' correct';
+      else if (oi === chosen && chosen !== q.ans) cls += ' wrong';
+    }
+    html += `<div class="${cls}" data-idx="${idx}" data-opt="${oi}">
+      <span class="option-key">${letters[oi]}</span>
+      <span>${opt}</span>
+    </div>`;
+  });
+
+  html += `</div>
+    <div class="explanation ${isAnswered ? 'show' : ''}">
+      <strong>💡 Giải thích:</strong> ${q.exp}
+    </div>
+  </div>`;
+
+  // Nav
+  html += `<div class="nav-row">
+    <button class="btn btn-secondary" id="btn-prev" ${idx === 0 ? 'disabled' : ''}>← Trước</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-danger" id="btn-restart">🔄 Làm lại</button>
+    </div>
+    <button class="btn btn-primary" id="btn-next">${idx === filtered.length - 1 ? '📊 Kết quả' : 'Tiếp →'}</button>
+  </div>`;
+
+  container.innerHTML = html;
+
+  // Option click
+  if (!isAnswered) {
+    container.querySelectorAll('.option').forEach(el => {
+      el.addEventListener('click', () => handleAnswer(idx, parseInt(el.dataset.opt)));
+    });
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => { current--; render(); });
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (current === filtered.length - 1) showResult();
+    else { current++; render(); }
+  });
+  document.getElementById('btn-restart').addEventListener('click', restart);
+
+  updateStats();
+}
+
+function handleAnswer(qIdx, optIdx) {
+  if (answered[qIdx] !== undefined) return;
+  answered[qIdx] = optIdx;
+  if (optIdx === filtered[qIdx].ans) correctCount++;
+  else wrongCount++;
+  renderQuestion(qIdx);
+}
+
+function render() {
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+  renderQuestion(current);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function showResult() {
+  document.getElementById('quiz-main').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'flex';
+
+  const total = filtered.length;
+  const done = Object.keys(answered).length;
+  const skipped = total - done;
+  const pct = Math.round(correctCount / total * 100);
+
+  let grade = pct >= 90 ? '🏆 Xuất sắc!' : pct >= 75 ? '🎉 Giỏi!' : pct >= 60 ? '👍 Khá!' : pct >= 50 ? '📖 Cần ôn thêm' : '💪 Cố gắng thêm!';
+
+  rs.innerHTML = `
+  <div class="result-card">
+    <div class="result-score"><span>${correctCount}</span>/${total}</div>
+    <div class="result-title">${grade}</div>
+    <div class="result-sub">Điểm của bạn: ${pct}% | ${correctCount} đúng / ${wrongCount} sai / ${skipped} bỏ qua</div>
+    <div class="result-breakdown">
+      <div class="rb-item rb-correct"><div class="rb-num">${correctCount}</div><div class="rb-lbl">✅ Đúng</div></div>
+      <div class="rb-item rb-wrong"><div class="rb-num">${wrongCount}</div><div class="rb-lbl">❌ Sai</div></div>
+      <div class="rb-item rb-skip"><div class="rb-num">${skipped}</div><div class="rb-lbl">⏭️ Bỏ qua</div></div>
+      <div class="rb-item"><div class="rb-num">${pct}%</div><div class="rb-lbl">📊 Tỉ lệ</div></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-primary" id="res-review">📖 Xem lại đáp án</button>
+    <button class="btn btn-danger" id="res-restart">🔄 Làm lại từ đầu</button>
+  </div>`;
+
+  document.getElementById('res-restart').addEventListener('click', restart);
+  document.getElementById('res-review').addEventListener('click', () => { current = 0; render(); });
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function restart() {
+  answered = {};
+  correctCount = 0;
+  wrongCount = 0;
+  current = 0;
+  filtered = getFiltered();
+  render();
+}
+
+// ── FILTER CHIPS ──
+document.getElementById('filter-bar').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  if (chip.id === 'shuffle-btn') {
+    shuffled = !shuffled;
+    chip.textContent = shuffled ? '✅ Trộn đề' : '🔀 Trộn đề';
+    chip.classList.toggle('active', shuffled);
+    filtered = getFiltered();
+    restart();
+    return;
+  }
+  const chap = chip.dataset.chap;
+  if (chap === undefined) return;
+  activeChap = chap;
+  document.querySelectorAll('.chip[data-chap]').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  filtered = getFiltered();
+  restart();
+});
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
